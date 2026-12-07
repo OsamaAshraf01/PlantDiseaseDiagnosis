@@ -1,0 +1,60 @@
+services:
+  vision-model:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: agritwin-vision-model:latest
+    container_name: agritwin-vision-model
+    # Container listens on 8000 (see ./Dockerfile CMD);
+    # mapped to host 8001 to match API.md / local uvicorn usage.
+    ports:
+      - "8001:8000"
+    # .dockerignore excludes .env from the image, so inject it here.
+    # Host ./.env must exist (copy from ./.env.example).
+    env_file:
+      - ./.env
+    environment:
+      # Uncomment when a backbone service is added to this compose file.
+      # In compose networking the backbone would be reachable at http://backbone:8000.
+      # BACKEND_URL: http://backbone:8000
+      # BACKEND_API_KEY: ${BACKEND_API_KEY:-}
+      - DEVICE=${DEVICE:-cuda}
+      - SCORE_THRESH=${SCORE_THRESH:-0.5}
+      - MASK_THRESH=${MASK_THRESH:-0.5}
+    healthcheck:
+      # python:3.11-slim has no curl; use stdlib urllib against /health
+      # (always 200, even if weights are missing). /ready reflects model load.
+      test: ["CMD-SHELL", "python -c \"import sys,urllib.request; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health', timeout=5).status == 200 else 1)\""]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s # model preload (ResNet-50 + Mask R-CNN) can be slow on CPU
+    restart: unless-stopped
+    networks:
+      - agritwin
+
+    # ---- GPU (optional) ----
+    # The app falls back to CPU if CUDA is unavailable (see src/config + API.md).
+    # To enable the GPU, uncomment the block below (requires NVIDIA Container Toolkit):
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  # ---- Backbone (optional, not in this repo) ----
+  # API.md references a backbone at http://backbone:8000 for diagnosis reporting
+  # (POST /api/diagnose?report=true&field_id=...). If you add it, uncomment:
+  # backbone:
+  #   image: your-backbone-image:latest
+  #   container_name: agritwin-backbone
+  #   ports:
+  #     - "8000:8000"
+  #   networks:
+  #     - agritwin
+
+networks:
+  agritwin:
+    driver: bridge

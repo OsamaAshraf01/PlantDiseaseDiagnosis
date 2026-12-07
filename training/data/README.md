@@ -1,0 +1,1 @@
+You can view and install the triaining dataset from [RoboFlow Website](https://app.roboflow.com/osama-ashraf-202301054/citrus-segmentation-final-q9iyz)
