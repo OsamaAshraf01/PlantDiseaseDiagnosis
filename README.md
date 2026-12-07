@@ -1,6 +1,6 @@
-# AgriTwin — Citrus Leaf Disease Twin (DAP-DDAI-VM)
+# Plant Disease Diagnosis
 
-Leaf segmentation (Mask R-CNN) + disease classification (ResNet-50) + Grad-CAM explanation, served via FastAPI. Sub-service of AgriTwin; optionally reports diagnoses to a backbone.
+Leaf segmentation (Mask R-CNN) + disease classification (ResNet-50) + Grad-CAM explanation, served via FastAPI. optionally reports diagnoses to a backbone.
 
 Classes: `Anthracnose, Black Spot, Canker, Greening, Healthy, Root Rot`
 
@@ -17,7 +17,7 @@ Only these three READMEs exist by design — no per-folder stubs under `src/`, `
 
 - Python 3.11, Docker (optional, for compose), CUDA optional (falls back to CPU).
 - Model weights — **not in git** (`*.pt` / `*.pth` are gitignored). Download and place in `app/src/`:
-  - https://drive.google.com/drive/folders/15nHotqcjewGlK3yVLr-L7Y4bWcvbx1pt?usp=sharing
+  - [project drive link](https://drive.google.com/drive/folders/1dZ69HXJygubKfXXRjZkyCTBKfl2cPBgr?usp=drive_link)
   - Expected files: `app/src/segmenter.pth` (Mask R-CNN), `app/src/classifier.pt` (ResNet-50)
 - Training dataset (Roboflow): https://app.roboflow.com/osama-ashraf-202301054/citrus-segmentation-final-q9iyz
 - `.env` files are gitignored — copy from examples.
